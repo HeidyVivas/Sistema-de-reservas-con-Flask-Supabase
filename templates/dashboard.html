@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Panel general</h1>
+    <p class="page-subtitle">
+      {% if is_admin %}Resumen completo del sistema de reservas.{% else %}Resumen de tu actividad de reservas.{% endif %}
+    </p>
+  </div>
+  <a href="{{ url_for('reservations.create_reservation') }}" class="btn btn-primary">+ Nueva reserva</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Recursos registrados</span>
+    <span class="stat-value">{{ stats.total_recursos }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">{{ "Reservas totales" if is_admin else "Mis reservas" }}</span>
+    <span class="stat-value">{{ stats.total_reservas }}</span>
+  </div>
+  <div class="stat-card stat-accent">
+    <span class="stat-label">Reservas activas</span>
+    <span class="stat-value">{{ stats.reservas_activas }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Reservas de hoy</span>
+    <span class="stat-value">{{ stats.reservas_hoy }}</span>
+  </div>
+  <div class="stat-card stat-muted">
+    <span class="stat-label">Canceladas</span>
+    <span class="stat-value">{{ stats.reservas_canceladas }}</span>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Próximas reservas</h2>
+    <a href="{{ url_for('reservations.list_reservations') }}" class="link-quiet">Ver todas →</a>
+  </div>
+
+  {% if proximas %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Recurso</th>
+          <th>Fecha</th>
+          <th>Horario</th>
+          {% if is_admin %}<th>Usuario</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in proximas %}
+        <tr>
+          <td>{{ r.resource_name }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.start_time }} – {{ r.end_time }}</td>
+          {% if is_admin %}<td>{{ r.user_name }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No tienes reservas próximas.</p>
+    <a href="{{ url_for('reservations.create_reservation') }}" class="link-quiet">Crear una reserva →</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

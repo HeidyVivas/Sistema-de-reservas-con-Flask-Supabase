@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Recursos{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Recursos</h1>
+    <p class="page-subtitle">Salas, equipos y espacios disponibles para reservar.</p>
+  </div>
+  {% if current_user_role == 'admin' %}
+  <a href="{{ url_for('resources.create_resource') }}" class="btn btn-primary">+ Nuevo recurso</a>
+  {% endif %}
+</div>
+
+<form method="GET" class="filter-bar">
+  <input type="text" name="q" placeholder="Buscar por nombre o ubicación…" value="{{ q }}">
+  <select name="tipo">
+    <option value="">Todos los tipos</option>
+    {% for t in tipos %}
+    <option value="{{ t }}" {% if t == tipo_sel %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary">Filtrar</button>
+  {% if q or tipo_sel %}
+  <a href="{{ url_for('resources.list_resources') }}" class="link-quiet">Limpiar</a>
+  {% endif %}
+</form>
+
+{% if resources %}
+<div class="card-grid">
+  {% for r in resources %}
+  <div class="resource-card">
+    <div class="resource-card-head">
+      <h3>{{ r.name }}</h3>
+      <span class="status-pill status-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span>
+    </div>
+    <p class="resource-meta">{{ r.type }} · {{ r.location }}</p>
+    <p class="resource-meta">Capacidad: {{ r.capacity }} persona(s)</p>
+    {% if r.description %}<p class="resource-desc">{{ r.description }}</p>{% endif %}
+
+    <div class="resource-actions">
+      <a href="{{ url_for('reservations.create_reservation') }}" class="link-quiet">Reservar →</a>
+      {% if current_user_role == 'admin' %}
+      <a href="{{ url_for('resources.edit_resource', resource_id=r.id) }}" class="link-quiet">Editar</a>
+      <form method="POST" action="{{ url_for('resources.delete_resource', resource_id=r.id) }}"
+            onsubmit="return confirm('¿Eliminar el recurso «{{ r.name }}»? Esta acción no se puede deshacer.');">
+        <button type="submit" class="link-quiet link-danger">Eliminar</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No se encontraron recursos con esos filtros.</p>
+</div>
+{% endif %}
+{% endblock %}

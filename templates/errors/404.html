@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Página no encontrada{% endblock %}
+{% block content %}
+<div class="error-screen">
+  <h1>404</h1>
+  <p>No encontramos la página que buscas.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Volver al inicio</a>
+</div>
+{% endblock %}

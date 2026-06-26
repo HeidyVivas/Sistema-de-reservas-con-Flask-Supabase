@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Calendario{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Calendario de disponibilidad</h1>
+    <p class="page-subtitle">Selecciona un recurso para ver sus reservas activas.</p>
+  </div>
+</div>
+
+<form method="GET" class="filter-bar">
+  <select name="resource_id" onchange="this.form.submit()">
+    <option value="" {% if not resource_sel %}selected{% endif %}>Selecciona un recurso…</option>
+    {% for r in resources %}
+    <option value="{{ r.id }}" {% if resource_sel == r.id %}selected{% endif %}>{{ r.name }} · {{ r.location }}</option>
+    {% endfor %}
+  </select>
+</form>
+
+{% if resource_sel %}
+  {% if reservas %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Horario</th>
+          <th>Reservado por</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ r.start_time }} – {{ r.end_time }}</td>
+          <td>{{ r.user_name }}</td>
+          <td class="text-muted">{{ r.notes or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Este recurso no tiene reservas activas. Está completamente disponible.</p>
+  </div>
+  {% endif %}
+{% else %}
+<div class="empty-state">
+  <p>Elige un recurso arriba para consultar su disponibilidad.</p>
+</div>
+{% endif %}
+{% endblock %}

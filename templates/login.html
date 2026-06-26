@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<div class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-mark">R</div>
+    <h1>Inicia sesión</h1>
+    <p class="auth-subtitle">Gestiona tus reservas de espacios y recursos.</p>
+
+    <form method="POST" novalidate>
+      <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+
+    <p class="auth-footer">¿No tienes cuenta? <a href="{{ url_for('auth.register') }}">Regístrate</a></p>
+  </div>
+</div>
+{% endblock %}

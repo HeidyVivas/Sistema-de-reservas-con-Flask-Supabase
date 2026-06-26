@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Inicio{% endblock %} · Reservas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if is_logged_in %}
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="navbar-brand" href="{{ url_for('reservations.dashboard') }}">
+        <span class="brand-mark">R</span> Reservas
+      </a>
+      <nav class="navbar-links">
+        <a href="{{ url_for('reservations.dashboard') }}">Panel</a>
+        <a href="{{ url_for('resources.list_resources') }}">Recursos</a>
+        <a href="{{ url_for('reservations.list_reservations') }}">Reservas</a>
+        <a href="{{ url_for('reservations.calendar_view') }}">Calendario</a>
+        {% if current_user_role == 'admin' %}
+        <a href="{{ url_for('users.list_users') }}">Usuarios</a>
+        {% endif %}
+      </nav>
+      <div class="navbar-user">
+        <span class="role-pill role-{{ current_user_role }}">{{ current_user_role }}</span>
+        <span class="user-name">{{ current_user_name }}</span>
+        <a class="link-quiet" href="{{ url_for('auth.logout') }}">Salir</a>
+      </div>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Sistema de Reservas de Espacios y Recursos · Firebase + Flask
+  </footer>
+</body>
+</html>

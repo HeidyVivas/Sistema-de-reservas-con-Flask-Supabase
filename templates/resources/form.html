@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar recurso" if modo == "editar" else "Nuevo recurso" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Editar recurso" if modo == "editar" else "Nuevo recurso" }}</h1>
+    <p class="page-subtitle">Completa la información del espacio o equipo.</p>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST" novalidate>
+    <div class="field">
+      <label for="name">Nombre del recurso</label>
+      <input type="text" id="name" name="name" value="{{ resource.name or '' }}" required minlength="3" autofocus>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="type">Tipo</label>
+        <select id="type" name="type" required>
+          <option value="" disabled {% if not resource.type %}selected{% endif %}>Selecciona un tipo</option>
+          {% for t in tipos %}
+          <option value="{{ t }}" {% if resource.type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="capacity">Capacidad (personas)</label>
+        <input type="number" id="capacity" name="capacity" min="1" value="{{ resource.capacity or '' }}" required>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="location">Ubicación</label>
+        <input type="text" id="location" name="location" value="{{ resource.location or '' }}" required minlength="2">
+      </div>
+      <div class="field">
+        <label for="status">Estado</label>
+        <select id="status" name="status">
+          {% for e in estados %}
+          <option value="{{ e }}" {% if resource.status == e %}selected{% endif %}>{{ e|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Descripción (opcional)</label>
+      <textarea id="description" name="description" rows="3">{{ resource.description or '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('resources.list_resources') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary">{{ "Guardar cambios" if modo == "editar" else "Crear recurso" }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

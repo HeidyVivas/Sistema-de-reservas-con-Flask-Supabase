@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar reserva" if modo == "editar" else "Nueva reserva" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Editar reserva" if modo == "editar" else "Nueva reserva" }}</h1>
+    <p class="page-subtitle">Elige el recurso, la fecha y el horario que necesitas.</p>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST" novalidate>
+    <div class="field">
+      <label for="resource_id">Recurso</label>
+      <select id="resource_id" name="resource_id" required>
+        <option value="" disabled {% if not reserva.resource_id %}selected{% endif %}>Selecciona un recurso</option>
+        {% for r in resources %}
+        <option value="{{ r.id }}" {% if reserva.resource_id == r.id %}selected{% endif %}>
+          {{ r.name }} · {{ r.location }} (cap. {{ r.capacity }})
+        </option>
+        {% endfor %}
+      </select>
+      {% if not resources %}
+      <span class="field-hint">No hay recursos disponibles en este momento.</span>
+      {% endif %}
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="date">Fecha</label>
+        <input type="date" id="date" name="date" value="{{ reserva.date or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="start_time">Hora de inicio</label>
+        <input type="time" id="start_time" name="start_time" value="{{ reserva.start_time or '' }}" required>
+      </div>
+      <div class="field">
+        <label for="end_time">Hora de fin</label>
+        <input type="time" id="end_time" name="end_time" value="{{ reserva.end_time or '' }}" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes">Notas (opcional)</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Motivo de la reserva, número de asistentes, etc.">{{ reserva.notes or '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('reservations.list_reservations') }}" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary" {% if not resources %}disabled{% endif %}>
+        {{ "Guardar cambios" if modo == "editar" else "Confirmar reserva" }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

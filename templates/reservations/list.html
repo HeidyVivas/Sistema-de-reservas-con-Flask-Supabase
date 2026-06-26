@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Reservas{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ "Todas las reservas" if is_admin else "Mis reservas" }}</h1>
+    <p class="page-subtitle">Historial completo de solicitudes de reserva.</p>
+  </div>
+  <a href="{{ url_for('reservations.create_reservation') }}" class="btn btn-primary">+ Nueva reserva</a>
+</div>
+
+<div class="filter-bar">
+  <a href="{{ url_for('reservations.list_reservations') }}"
+     class="chip {% if not estado_filtro %}chip-active{% endif %}">Todas</a>
+  <a href="{{ url_for('reservations.list_reservations', estado='active') }}"
+     class="chip {% if estado_filtro == 'active' %}chip-active{% endif %}">Activas</a>
+  <a href="{{ url_for('reservations.list_reservations', estado='cancelled') }}"
+     class="chip {% if estado_filtro == 'cancelled' %}chip-active{% endif %}">Canceladas</a>
+</div>
+
+{% if reservas %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Fecha</th>
+        <th>Horario</th>
+        {% if is_admin %}<th>Usuario</th>{% endif %}
+        <th>Notas</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reservas %}
+      <tr>
+        <td>{{ r.resource_name }}</td>
+        <td>{{ r.date }}</td>
+        <td>{{ r.start_time }} – {{ r.end_time }}</td>
+        {% if is_admin %}<td>{{ r.user_name }}</td>{% endif %}
+        <td class="text-muted">{{ r.notes or "—" }}</td>
+        <td><span class="status-pill status-{{ 'disponible' if r.status == 'active' else 'fuera-de-servicio' }}">
+          {{ "Activa" if r.status == "active" else "Cancelada" }}
+        </span></td>
+        <td class="row-actions">
+          {% if r.status == 'active' %}
+          <a href="{{ url_for('reservations.edit_reservation', reservation_id=r.id) }}" class="link-quiet">Editar</a>
+          <form method="POST" action="{{ url_for('reservations.cancel_reservation', reservation_id=r.id) }}"
+                onsubmit="return confirm('¿Cancelar esta reserva?');">
+            <button type="submit" class="link-quiet link-danger">Cancelar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No hay reservas para mostrar.</p>
+  <a href="{{ url_for('reservations.create_reservation') }}" class="link-quiet">Crear la primera reserva →</a>
+</div>
+{% endif %}
+{% endblock %}
